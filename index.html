@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>DeepAI Code Snippet</title><meta name="title" content="DeepAI Code Snippet"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><style id="__livecodes_styles__"></style><script src="https://cdn.jsdelivr.net/npm/brython@3.12.4/brython.min.js"></script><script src="https://cdn.jsdelivr.net/npm/brython@3.12.4/brython_stdlib.js"></script><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body><script type="text/python">import threading
+import time
+
+class ButterBot:
+    def __init__(self):
+        self.butter_available = True
+        self.idle = True
+        self.running = True  # Control flag for shutdown
+        self.lock = threading.Lock()
+
+    def detect_human_request(self, request):
+        # Detect butter request or shutdown command
+        request_lower = request.lower()
+        if "butter" in request_lower:
+            return "butter"
+        elif "shutdown" in request_lower or "stop" in request_lower:
+            return "shutdown"
+        return None
+
+    def pass_butter(self):
+        with self.lock:
+            if self.butter_available:
+                print("ButterBot: Passing the butter to the human.")
+            else:
+                print("ButterBot: Sorry, no butter available.")
+
+    def respond(self, request):
+        command = self.detect_human_request(request)
+        with self.lock:
+            self.idle = False
+
+        try:
+            if command == "butter":
+                self.pass_butter()
+            elif command == "shutdown":
+                print("ButterBot: Aware of shutdown command. Shutting down now.")
+                self.stop()
+            else:
+                print("ButterBot: I'm only here to pass butter to humans.")
+        except Exception as e:
+            print(f"Error during response: {e}")
+        finally:
+            with self.lock:
+                self.idle = True
+
+    def idle_mode(self):
+        while self.running:
+            with self.lock:
+                is_idle = self.idle
+            if is_idle:
+                print("ButterBot is waiting for a request...")
+            time.sleep(3)
+
+    def stop(self):
+        self.running = False
+
+def main():
+    bot = ButterBot()
+
+    # Start idle mode in a separate thread
+    idle_thread = threading.Thread(target=bot.idle_mode)
+    idle_thread.daemon = True
+    idle_thread.start()
+
+    print("ButterBot is online. Type your requests or 'exit' to quit.")
+
+    try:
+        while True:
+            user_input = input("You: ")
+            if user_input.lower() == 'exit':
+                print("Exiting ButterBot.")
+                bot.stop()
+                break
+            bot.respond(user_input)
+    except KeyboardInterrupt:
+        print("\nKeyboard interrupt received. Shutting down.")
+        bot.stop()
+
+    idle_thread.join()
+
+if __name__ == "__main__":
+    main()</script></body></html>
